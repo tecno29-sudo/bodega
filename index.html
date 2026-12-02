@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#E0456F"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bodega"><meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="icon-192.png">
-<title>PorcinoMangas Bodega</title>
+<title>Bodega</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -89,6 +89,24 @@ body{background:var(--desk);color:var(--ink);font-family:var(--f-body);font-size
 .kpi .v{font-family:var(--f-mono);font-weight:600;font-size:18px;margin-top:2px}
 .kpi .v small{font-size:11px;color:var(--muted);font-weight:500}
 .kpi .kb{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
+.cmpw{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:13px}
+.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.cmp th:first-child,.cmp td:first-child{text-align:left;white-space:normal;color:var(--muted)}
+.cmp thead th{font-size:12px;color:var(--ink);background:var(--paper)}
+.cmp td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.cmp tr.tot td{font-weight:700;color:var(--ink)} .cmp tr.tot td:not(:first-child){color:var(--good)}
+.cmp tr:last-child td{border-bottom:0}
+.pbox{background:var(--ink);color:var(--paper);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pbox .lbl{font-size:12px;opacity:.75} .pbox .big{font-family:var(--f-display);font-size:28px;line-height:1.05}
+.pbox .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbox .two div{background:color-mix(in srgb,var(--paper) 10%,transparent);border-radius:12px;padding:8px}
+.pbox .two small{display:block;font-size:11px;opacity:.75} .pbox .two b{font:600 15px var(--f-mono)}
+.pbar{height:12px;border-radius:7px;background:color-mix(in srgb,var(--paper) 16%,transparent);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--pig);border-radius:7px}
+.pbar i.full{background:var(--good)}
+.chip{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.chip.web{background:var(--good-soft);color:var(--good)} .chip.ml{background:var(--warn-soft);color:var(--warn)} .chip.mano{background:var(--paper);color:var(--muted)}
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;gap:8px}
 .sec h3{margin:0;font-size:15px;font-weight:700}
 .alerts{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -228,7 +246,7 @@ details.adv .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 </head><body>
 <div class="stage">
   <aside class="notes">
-    <h1>Bodega Porcino</h1>
+    <h1>Bodega</h1>
     <p><b>Funciona sin internet.</b> Instálala desde el navegador del teléfono ("Agregar a pantalla de inicio").</p>
     <p><b>Escanear</b> tiene tres modos: cargar un producto nuevo, sumar stock cuando llega mercadería y descontar cuando vendes.</p>
     <p>Los movimientos de stock se exportan como CSV para WooCommerce. En <b>Ajustes → Datos</b> importas tu catálogo y la lista del proveedor, y haces respaldos.</p>
@@ -238,7 +256,7 @@ details.adv .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
     <header class="top">
       <div class="brand">
         <div class="logo" aria-hidden="true">豚</div>
-        <div><h2>PorcinoMangas</h2><small id="srcLbl">Bodega · lista Entelequia</small></div>
+        <div><h2>Bodega</h2><small id="srcLbl">Bodega · lista Entelequia</small></div>
         <button class="updBtn" id="updOpen" type="button" aria-label="Actualizar listas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg>Actualizar<span class="dot" id="updDot" hidden></span></button>
         <div class="sync" id="sync">Cargando…</div>
       </div>
@@ -263,6 +281,7 @@ details.adv .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
         <div class="kpi" data-go="productos" data-view="inv" data-filter="agot" style="cursor:pointer"><div class="lbl">Agotados ›</div><div class="v" id="kAgot">—</div><div class="kb" id="kAgotB"></div></div>
         <div class="kpi"><div class="lbl">Al objetivo</div><div class="v" id="kObj">—</div><div class="kb">con el margen que buscas</div></div>
       </div>
+      <div class="btnrow"><button class="btn ghost" type="button" data-go="informe">Informe del mes ›</button><button class="btn ghost" type="button" data-go="pedido">Pedido Entelequia ›</button></div>
       <button class="banner wa" id="bkWarn" type="button" hidden style="border:0;text-align:left;cursor:pointer;font:inherit;font-weight:700"><span id="bkWarnT"></span><span id="bkWarnD">Toca aquí para guardarlo en Archivos, Google Drive o iCloud.</span></button>
       <div class="sec"><h3>Requiere atención</h3></div>
       <div class="alerts">
@@ -360,7 +379,7 @@ details.adv .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
           <p class="sub">Al exportar: el título del producto va como H2, el título de la sinopsis como H3 y luego la sinopsis.</p>
           <label for="fSubt" style="font-size:12px;color:var(--muted);font-weight:700">Título de la sinopsis (opcional)</label><input id="fSubt" placeholder="Frase o título que trae la contratapa">
           <textarea id="fDesc" placeholder="Aquí queda la sinopsis. Revísala y corrige lo que haga falta."></textarea></div>
-        <div class="field"><label for="fImg">URL de la imagen (opcional)</label><input id="fImg" placeholder="https://porcinomangas.cl/wp-content/uploads/…"></div></div>
+        <div class="field"><label for="fImg">URL de la imagen (opcional)</label><input id="fImg" placeholder="https://tu-tienda.cl/wp-content/uploads/…"></div></div>
 
         <div id="chML" hidden style="display:flex;flex-direction:column;gap:12px">
           <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px">
@@ -458,6 +477,33 @@ details.adv .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
     </section>
 
     <!-- AJUSTES -->
+    <section class="screen" id="s-informe" aria-label="Informe">
+      <div><h3 class="h">Informe</h3><p class="sub">Ventas de tu web y de Mercado Libre: lo que vendiste, lo que te llegó y lo que ganaste.</p></div>
+      <div class="btnrow" style="grid-template-columns:1fr auto"><select id="iMes" aria-label="Mes" style="font:700 15px var(--f-body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px"></select><button class="btn ghost sm" id="iSync" type="button">Actualizar</button></div>
+      <div id="iBanner" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="kpis" id="iKpis"></div>
+      <div class="sec"><h3>Web vs. Mercado Libre</h3></div>
+      <div class="cmpw"><table class="cmp" id="iCmp"></table></div>
+      <p class="sub" id="iNote"></p>
+      <div class="sec"><h3>Series que más vendieron</h3></div>
+      <div class="list" id="iTop"></div>
+      <div class="sec"><h3>Ventas</h3><span class="sub" id="iCount"></span></div>
+      <div class="list" id="iList"></div>
+    </section>
+    <section class="screen" id="s-pedido" aria-label="Pedido Entelequia">
+      <div><h3 class="h">Pedido Entelequia</h3><p class="sub">Cuánto cuesta reponer y cuánto te falta para el pedido mínimo, en pesos argentinos y chilenos.</p></div>
+      <div class="group"><h4>Pedido mínimo</h4>
+        <div class="set"><label for="pMin">Mínimo<small>pesos argentinos</small></label><input id="pMin" type="number" step="1000"></div>
+        <div class="set"><label for="pBase">El mínimo se cuenta<small>como lo calcula Entelequia</small></label><select id="pBase"><option value="lista">Lista</option><option value="neto">Con descuento</option></select></div>
+        <div class="set"><label for="pDias">Ventas recientes<small>últimos días</small></label><input id="pDias" type="number" min="1"></div>
+      </div>
+      <div id="pBanner" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="pbox" id="pMinBox"></div>
+      <div class="pbox" id="pAllBox" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"></div>
+      <div class="seg3" id="pSeg" style="grid-template-columns:1fr 1fr"><button type="button" data-v="rec" class="on">Lo último vendido</button><button type="button" data-v="all">Todos los agotados</button></div>
+      <div class="list" id="pList"></div>
+      <button class="btn primary" id="pCopy" type="button">Copiar lista para Entelequia</button>
+    </section>
     <section class="screen" id="s-ajustes" aria-label="Ajustes">
       <div><h3 class="h">Ajustes</h3><p class="sub">Al cambiar algo se recalculan todos los precios.</p></div>
       <div class="group"><h4>Cambio</h4>
@@ -494,6 +540,11 @@ details.adv .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
           <textarea id="cCode" rows="3" style="font:12px var(--f-mono);border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--paper);color:var(--ink);width:100%" placeholder="bodega:…"></textarea>
           <button class="btn primary" id="cGo" type="button">Conectar</button></div>
         <div id="cOn" class="set" style="grid-template-columns:1fr 1fr;gap:8px" hidden><button class="btn primary sm" id="cSync" type="button" style="width:100%">Sincronizar ahora</button><button class="btn ghost sm" id="cOff" type="button" style="width:100%">Desconectar</button></div>
+      </div>
+      <div class="group"><h4>Mercado Libre</h4>
+        <div class="set" style="grid-template-columns:1fr"><label>Estado<small id="mlState">Necesita el plugin «Bodega Mercado Libre» en tu WordPress. Toca «Ver estado».</small></label></div>
+        <div class="set"><label for="mlKey">Llave de Mercado Libre<small>solo si la tienda la pide</small></label><input id="mlKey" type="text" autocomplete="off" placeholder="bpm_ml_…" style="font-size:11px;text-align:left"></div>
+        <div class="set" style="grid-template-columns:1fr 1fr;gap:8px"><button class="btn primary sm" id="mlSync" type="button" style="width:100%">Revisar ventas ML</button><button class="btn ghost sm" id="mlCheck" type="button" style="width:100%">Ver estado</button></div>
       </div>
       <div class="group"><h4>Datos</h4>
         <div class="set" style="grid-template-columns:1fr auto"><label>Catálogo WooCommerce<small id="dCat"></small></label><button class="btn ghost sm" id="impCat">Importar CSV</button></div>
@@ -558,7 +609,7 @@ const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u03
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-const DEF={dolar:1510,usdt:961,env:2000,iva:19,com:1.31,fijo:71,ivaCom:19,n:1,mg:30,red:100,usarTope:1,topeModo:'mil',term:900,mlCom:13,mlFijoFlex:1000,mlUmbral:20000,mlRecargo:3000,mlEmbalaje:600,mlGan:30,
+const DEF={dolar:1510,usdt:961,env:2000,iva:19,com:1.31,fijo:71,ivaCom:19,n:1,mg:30,red:100,usarTope:1,topeModo:'mil',term:900,mlCom:13,mlFijoFlex:1000,mlUmbral:20000,mlRecargo:3000,mlEmbalaje:600,mlGan:30,minArs:600000,minBase:'lista',pDias:30,
   eds:[{n:'Ivrea',d:35,t:1,m:'Ivrea Argentina'},{n:'Panini y Utopía',d:20,t:0,m:'Panini Argentina'},{n:'Planeta',d:35,t:1,m:'Planeta Cómic'},
        {n:'Ovni Press',d:30,t:1,m:''},{n:'Penguin',d:35,t:1,m:''},{n:'Pop Fiction',d:40,t:1,m:''},{n:'Hotel de las Ideas',d:40,t:1,m:''},{n:'V&R',d:35,t:1,m:''},{n:'Otras',d:35,t:1,m:''}]};
 const S={D:null,cfg:structuredClone(DEF),scans:[],db:null,cur:null,view:'esc',filter:'todos',photo:null};
@@ -693,7 +744,7 @@ function go(id,o={}){
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
   $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===id));
   if(o.view) S.view=o.view; if(o.filter) S.filter=o.filter;
-  if(id==='productos') renderList(); if(id==='inicio') renderHome(); if(id==='ficha') renderFicha();
+  if(id==='productos') renderList(); if(id==='inicio') renderHome(); if(id==='ficha') renderFicha(); if(id==='informe') renderInforme(); if(id==='pedido') renderPedido();
   $('#s-'+id).scrollTop=0;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){e.preventDefault(); go(b.dataset.go,{view:b.dataset.view,filter:b.dataset.filter})}});
@@ -1459,6 +1510,166 @@ $('#sync').style.cursor='pointer'; $('#sync').addEventListener('click',()=>S.con
 addEventListener('online',()=>{ showConnState(); queueSync(500) }); addEventListener('offline',showConnState);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') queueSync(500) });
 setInterval(()=>{ if(S.conn&&document.visibilityState==='visible'&&navigator.onLine) syncNow() },120000);
+
+
+/* ================= Mercado Libre, informe y pedido ================= */
+S.mlKey=lsGet('pm_mlkey')||''; S.sales=lsGet('pm_sales')||{}; S.recent=lsGet('pm_recent')||null;
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ymOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+function monthRange(ym){ const [y,m]=ym.split('-').map(Number); return [ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))] }
+async function mlApi(path,{method='GET',q=''}={}){
+  if(!S.conn){ const e=new Error('sin conexión'); e.code='noconn'; throw e }
+  const url=S.conn.u.replace(/\/+$/,'')+'/?rest_route=/bodega-ml/v1'+path+q;
+  const r=await fetch(url,{method,headers:{'X-Bodega-Key':S.mlKey||S.conn.k},cache:'no-store',credentials:'omit'});
+  let j=null; try{ j=await r.json() }catch{}
+  if(!r.ok){ const e=new Error((j&&j.message)||('Error '+r.status)); e.status=r.status; throw e }
+  return j;
+}
+const mlWhy=e=>e.code==='noconn'?'Conecta tu tienda en Ajustes → Conexión con tu tienda para ver las ventas.':
+  e.status===404?'Falta instalar y activar el plugin «Bodega Mercado Libre» en tu WordPress.':
+  (e.status===401||e.status===403)?'La tienda no aceptó la llave. Pega la llave de Mercado Libre en Ajustes (WooCommerce → Bodega ML → App Bodega).':
+  'No se pudo llegar a la tienda. Revisa tu internet e inténtalo de nuevo.';
+const fmtN=n=>n<0?'−'+fmt(-n):fmt(n);
+const banner=(cls,t,d='')=>`<div class="banner ${cls}">${esc(t)}${d?`<span>${esc(d)}</span>`:''}</div>`;
+function stateText(st){
+  if(!st.ml) return 'El plugin está instalado, pero falta conectar tu cuenta de Mercado Libre en WooCommerce → Bodega ML.';
+  return `Conectada${st.cuenta?' como '+st.cuenta:''}. ${st.vinculadas} publicaciones vinculadas${st.sin_vincular?`, ${st.sin_vincular} sin vincular`:''}. Última revisión: ${st.ultima||'todavía no'}.`;
+}
+async function mlStatus(sync){
+  $('#mlState').textContent=sync?'Revisando ventas en Mercado Libre…':'Consultando…';
+  try{ const st=await mlApi(sync?'/sync':'/status',{method:sync?'POST':'GET'}); $('#mlState').textContent=stateText(st)+(sync?` Pedidos revisados: ${st.revisadas||0}.`:''); return st }
+  catch(e){ $('#mlState').textContent=mlWhy(e); return null }
+}
+$('#mlKey').value=S.mlKey;
+$('#mlKey').addEventListener('change',e=>{ S.mlKey=e.target.value.trim(); persist('pm_mlkey',S.mlKey); toast(S.mlKey?'Llave guardada.':'Llave borrada: se usa la de la tienda.') });
+$('#mlCheck').onclick=()=>mlStatus(false);
+$('#mlSync').onclick=async()=>{ await mlStatus(true); if(S.conn) syncNow(); };
+
+function provFor(r){ const c=r.product_id?catById(r.product_id):null; if(c&&c._prov) return c._prov; const i=String(r.isbn||'').replace(/\D/g,''); return i?(IDX.prov.get(i)||null):null }
+function costFor(r){ const p=provFor(r); return p&&+p[3]>0?calc(+p[3],p[2]).cost:NaN }
+function manualRows(from,to){
+  const a=new Date(from+'T00:00:00').getTime(), b=new Date(to+'T23:59:59').getTime();
+  return S.mov.filter(m=>m.why==='vendido'&&!m.undone&&m.d<0&&m.t>=a&&m.t<=b&&typeof m.k==='number').map(m=>{ const c=catById(m.k), q=-m.d;
+    return{channel:'mano',ext_order:m.id,product_id:m.k,isbn:m.isbn,name:m.n,qty:q,gross:(c?c.p:0)*q,fee:0,ship:0,net:(c?c.p:0)*q,status:'paid',sold_at:ymd(new Date(m.t))+' '+new Date(m.t).toTimeString().slice(0,8)} });
+}
+const OKST=['paid','processing','completed'];
+function aggregate(rows){
+  const mk=()=>({u:0,gross:0,fee:0,ship:0,net:0,iva:0,cost:0,gan:0,sin:0});
+  const ch={web:mk(),ml:mk(),mano:mk()}, c=S.cfg, iva=c.iva/100, com=c.com/100, ivaC=c.ivaCom/100, wo={};
+  for(const r of rows){ if(!OKST.includes(r.status)) continue; const a=ch[r.channel]; if(!a) continue; const q=r.qty||1;
+    a.u+=q; a.gross+=r.gross; a.iva+=r.gross-r.gross/(1+iva);
+    if(r.channel==='ml'){ a.fee+=r.fee; a.ship+=r.ship; a.net+=r.net } else if(r.channel==='web'){ wo[r.ext_order]=(wo[r.ext_order]||0)+r.gross } else a.net+=r.gross;
+    const k=costFor(r); if(isFinite(k)) a.cost+=k*q; else a.sin+=q; }
+  for(const g of Object.values(wo)){ const f=(g*com+(+c.fijo))*(1+ivaC); ch.web.fee+=f; ch.web.net+=g-f }
+  for(const a of Object.values(ch)) a.gan=a.net-a.iva-a.cost;
+  return ch;
+}
+let infBusy=false;
+async function renderInforme(force){
+  const sel=$('#iMes');
+  if(!sel.options.length){ const d=new Date(); for(let i=0;i<12;i++){ const x=new Date(d.getFullYear(),d.getMonth()-i,1), ym=ymOf(x); sel.add(new Option(MESES[x.getMonth()]+' '+x.getFullYear()+(i===0?' (en curso)':''),ym)) } }
+  const ym=sel.value, [from,to]=monthRange(ym); let err=null;
+  drawInforme(ym,from,to,null);
+  if(infBusy) return;
+  if(force||!S.sales[ym]||Date.now()-S.sales[ym].at>5*60e3){
+    infBusy=true; $('#iSync').disabled=true;
+    try{ const j=await mlApi('/sales',{q:`&from=${from}&to=${to}`}); S.sales[ym]={at:Date.now(),rows:j.rows||[]};
+      const keep=Object.keys(S.sales).sort().slice(-12); S.sales=Object.fromEntries(keep.map(k=>[k,S.sales[k]])); persist('pm_sales',S.sales) }
+    catch(e){ err=e }
+    infBusy=false; $('#iSync').disabled=false;
+    if(sel.value===ym) drawInforme(ym,from,to,err);
+  }
+}
+function drawInforme(ym,from,to,err){
+  const cached=S.sales[ym], rows=[...(cached?cached.rows:[]),...manualRows(from,to)];
+  const b=[]; if(err) b.push(banner('wa',mlWhy(err),cached?'Muestro lo último que se guardó en el teléfono.':''));
+  if(cached&&!err) b.push(banner('ok','Datos de la tienda al '+new Date(cached.at).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));
+  if(rows.some(r=>r.channel==='mano')) b.push(banner('wa','Incluye ventas marcadas a mano en la app','Úsalo solo para ventas en persona. Las de la web y Mercado Libre se registran solas: si también las marcas, se cuentan dos veces.'));
+  $('#iBanner').innerHTML=b.join('');
+  const A=aggregate(rows), T={u:0,gross:0,net:0,gan:0,sin:0}; for(const a of Object.values(A)){ for(const k in T) T[k]+=a[k] }
+  $('#iKpis').innerHTML=[['Tomos vendidos',num(T.u)],['Vendiste',fmt(T.gross)],['Te llegó',fmt(T.net)],['Ganancia real',fmtN(T.gan)+`<div class="kb">${T.gross?pct(T.gan/T.gross):'—'} de lo vendido</div>`]]
+    .map(([l,v])=>`<div class="kpi"><div class="lbl">${l}</div><div class="v">${v}</div></div>`).join('');
+  const cols=[['web','Web'],['ml','Mercado Libre']].concat(A.mano.u?[['mano','A mano']]:[]);
+  const R=[['Tomos',a=>num(a.u)],['Vendiste',a=>fmt(a.gross)],['Comisión (Transbank / ML)',a=>a.fee?'−'+fmt(a.fee):'—'],['Envío que pagaste',a=>a.ship?'−'+fmt(a.ship):'—'],
+    ['Te llegó',a=>fmt(a.net),'tot'],['IVA (al SII)',a=>a.iva?'−'+fmt(a.iva):'—'],['Costo de los mangas',a=>a.cost?'−'+fmt(a.cost):'—'],['Ganancia real',a=>fmtN(a.gan),'tot'],
+    ['Margen',a=>a.gross?pct(a.gan/a.gross):'—'],['De cada $10.000 vendidos te quedan',a=>a.gross?fmtN(a.gan/a.gross*10000):'—']];
+  $('#iCmp').innerHTML=`<thead><tr><th></th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+R.map(([l,f,cl])=>`<tr class="${cl||''}"><td>${l}</td>${cols.map(c=>`<td>${f(A[c[0]])}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  const notes=['Transbank se calcula con la comisión de Ajustes. En Mercado Libre se usa la comisión y el envío que informa ML.'];
+  if(T.sin) notes.push(`${T.sin} tomos no tienen costo porque no están en la lista del proveedor: su ganancia sale más alta de lo real.`);
+  if(A.mano.u) notes.push('«A mano» usa el precio actual de la tienda, sin comisiones.');
+  $('#iNote').textContent=notes.join(' ');
+  const by=new Map(); rows.filter(r=>OKST.includes(r.status)).forEach(r=>{ const k=splitTomo(r.name||'').serie||r.name||'—', x=by.get(k)||{u:0,web:0,ml:0,mano:0}; x.u+=r.qty||1; x[r.channel]=(x[r.channel]||0)+(r.qty||1); by.set(k,x) });
+  const top=[...by.entries()].sort((a,b)=>b[1].u-a[1].u).slice(0,8);
+  $('#iTop').innerHTML=top.length?top.map(([k,x])=>`<div class="item"><div class="t">${esc(k)}</div><div class="p">${x.u}</div><div class="m">${x.web?`Web ${x.web}`:''}${x.web&&x.ml?' · ':''}${x.ml?`ML ${x.ml}`:''}${x.mano?` · a mano ${x.mano}`:''}</div></div>`).join(''):'<div class="empty">Sin ventas este mes.</div>';
+  const list=rows.slice().sort((a,b)=>String(b.sold_at).localeCompare(String(a.sold_at)));
+  $('#iCount').textContent=list.length?`${list.length} líneas`:'';
+  const LAB={web:'Web',ml:'ML',mano:'A mano'};
+  $('#iList').innerHTML=list.length?list.slice(0,300).map(r=>{ const ok=OKST.includes(r.status), k=costFor(r);
+    return `<div class="item"><div class="t">${esc(r.name)}</div><div class="p">${fmt(r.gross)}</div>
+      <div class="m"><span class="chip ${r.channel}">${LAB[r.channel]||r.channel}</span>${esc(String(r.sold_at).slice(0,10))}${r.qty>1?' · '+r.qty+' u.':''}${ok?'':' · <span class="low">'+esc(r.status)+'</span>'}</div>
+      <div class="m" style="text-align:right">${r.channel==='ml'?'llegó '+fmt(r.net):''}${isFinite(k)?'':' sin costo'}</div></div>` }).join(''):(cached||S.mov.length?'<div class="empty">Sin ventas este mes.</div>':'<div class="empty">Aún no hay datos de la tienda.</div>');
+}
+$('#iMes').addEventListener('change',()=>renderInforme());
+$('#iSync').onclick=async()=>{ $('#iSync').disabled=true; try{ await mlApi('/sync',{method:'POST'}) }catch(e){} $('#iSync').disabled=false; renderInforme(true) };
+
+/* ----- pedido ----- */
+let pView='rec', pBusy=false;
+function valOf(c,q){ const ars=+c._prov[3], d=edOf(c._prov[2]).d/100, cf=S.cfg; const lista=ars*q, neto=ars*(1-d)*q, clp=neto/cf.dolar*cf.usdt, env=(+cf.env)*q;
+  return{lista,neto,clp,env,tot:clp+env,d} }
+function sumV(list){ return list.reduce((a,x)=>{ for(const k of ['lista','neto','clp','env','tot']) a[k]+=x.v[k]; a.q+=x.q; return a },{lista:0,neto:0,clp:0,env:0,tot:0,q:0}) }
+function recentSold(){
+  const days=Math.max(1,+S.cfg.pDias||30), since=Date.now()-days*864e5, m=new Map();
+  const add=(pid,isbn,q,t)=>{ let c=pid?catById(pid):null; if(!c&&isbn) c=IDX.cat.get(String(isbn).replace(/\D/g,'')); if(!c) return; const x=m.get(c.id)||{c,q:0,t:0}; x.q+=q; x.t=Math.max(x.t,t); m.set(c.id,x) };
+  (S.recent?S.recent.rows:[]).forEach(r=>{ const t=new Date(String(r.sold_at).replace(' ','T')).getTime(); if(OKST.includes(r.status)&&t>=since) add(r.product_id,r.isbn,r.qty||1,t) });
+  S.mov.forEach(m2=>{ if(m2.why==='vendido'&&!m2.undone&&m2.d<0&&m2.t>=since&&typeof m2.k==='number') add(m2.k,m2.isbn,-m2.d,m2.t) });
+  return [...m.values()];
+}
+async function renderPedido(){
+  const c=S.cfg; for(const [id,k] of [['pMin','minArs'],['pBase','minBase'],['pDias','pDias']]) if(document.activeElement!==$('#'+id)) $('#'+id).value=c[k];
+  drawPedido(null);
+  if(pBusy||!S.conn) return;
+  const days=Math.max(1,+c.pDias||30);
+  if(S.recent&&S.recent.days===days&&Date.now()-S.recent.at<5*60e3) return;
+  pBusy=true; let err=null;
+  try{ const to=ymd(new Date()), from=ymd(new Date(Date.now()-days*864e5)); const j=await mlApi('/sales',{q:`&from=${from}&to=${to}`}); S.recent={at:Date.now(),days,rows:j.rows||[]}; persist('pm_recent',S.recent) }
+  catch(e){ err=e }
+  pBusy=false; drawPedido(err);
+}
+function drawPedido(err){
+  const c=S.cfg, min=+c.minArs||0, base=c.minBase==='neto'?'neto':'lista', baseTxt=base==='neto'?'con descuento':'a precio de lista';
+  const b=[]; if(err) b.push(banner('wa',mlWhy(err),'Uso las ventas guardadas en el teléfono y las que marcaste a mano.')); if(!S.D.prov.length) b.push(banner('wa','Importa la lista de Entelequia en Ajustes → Datos para calcular el pedido.'));
+  $('#pBanner').innerHTML=b.join('');
+  const sold=recentSold().filter(x=>x.c._prov&&+x.c._prov[3]>0&&stockOf(x.c)<=0).sort((a,b2)=>b2.t-a.t).map(x=>({...x,v:valOf(x.c,x.q)}));
+  const inc=[]; let acc=0; for(const x of sold){ if(acc>=min&&min>0) break; inc.push(x); acc+=x.v[base] }
+  const S1=sumV(inc), falta=Math.max(0,min-S1[base]), ok=min>0&&falta<=0;
+  const avgD=S1.lista?1-S1.neto/S1.lista:(edOf('Ivrea').d/100), faltaClp=(base==='neto'?falta:falta*(1-avgD))/c.dolar*c.usdt;
+  const pctv=min?Math.min(1,S1[base]/min):0, days=Math.max(1,+c.pDias||30);
+  $('#pMinBox').innerHTML=`<div class="lbl">Reponer lo vendido en los últimos ${days} días que hoy está agotado</div>
+    <div class="big">${ok?'Llegas al mínimo':'Te faltan '+fmt(falta)+' ARS'}</div>
+    <div class="pbar"><i class="${ok?'full':''}" style="width:${(pctv*100).toFixed(1)}%"></i></div>
+    <div style="font-size:13px;opacity:.85">${S1.q} tomos · ${fmt(S1[base])} de ${fmt(min)} ARS (${baseTxt})${ok?'':` · ≈ ${fmt(faltaClp)} CLP para completar`}</div>
+    <div class="two"><div><small>Precio de lista</small><b>${fmt(S1.lista)} ARS</b></div><div><small>Con tu descuento</small><b>${fmt(S1.neto)} ARS</b></div>
+      <div><small>En pesos chilenos</small><b>${fmt(S1.clp)}</b></div><div><small>Con envío (${fmt(c.env)} c/u)</small><b>${fmt(S1.tot)}</b></div></div>
+    ${!sold.length?'<div style="font-size:13px;opacity:.85">No hay ventas recientes de productos que hoy estén agotados.</div>':''}`;
+  const agot=S.D.cat.filter(x=>stockOf(x)<=0), conP=agot.filter(x=>x._prov&&+x._prov[3]>0).map(x=>({c:x,q:1,t:0,v:valOf(x,1)})), S2=sumV(conP);
+  const byEd={}; conP.forEach(x=>{ const e=x.c._prov[2]; (byEd[e]??=[]).push(x) });
+  $('#pAllBox').innerHTML=`<div class="lbl" style="opacity:1;color:var(--muted)">Reponer todos los agotados (1 de cada uno)</div>
+    <div class="big" style="color:var(--ink)">${fmt(S2.tot)} CLP</div>
+    <div class="two" style="color:var(--ink)"><div style="background:var(--paper)"><small>Precio de lista</small><b>${fmt(S2.lista)} ARS</b></div><div style="background:var(--paper)"><small>Con tu descuento</small><b>${fmt(S2.neto)} ARS</b></div>
+      <div style="background:var(--paper)"><small>Mercadería en CLP</small><b>${fmt(S2.clp)}</b></div><div style="background:var(--paper)"><small>Envío (${S2.q} tomos)</small><b>${fmt(S2.env)}</b></div></div>
+    <div style="font-size:13px;color:var(--muted)">${S2.q} títulos · ${Object.entries(byEd).sort((a,b2)=>b2[1].length-a[1].length).map(([e,l])=>`${esc(e)} ${l.length} (−${edOf(e).d}%)`).join(' · ')}${agot.length>conP.length?` · ${agot.length-conP.length} agotados no están en la lista del proveedor`:''}${min?` · ${S2[base]>=min?'alcanza para el mínimo':'no alcanza el mínimo'}`:''}</div>`;
+  const L=pView==='rec'?inc:conP.sort((a,b2)=>collator.compare(a.c.n,b2.c.n));
+  $$('#pSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===pView));
+  $('#pList').innerHTML=L.length?L.slice(0,400).map(x=>`<div class="item"><div class="t">${esc(x.c.n)}</div><div class="p">${fmt(x.v.lista)}</div>
+    <div class="m">${esc(x.c._prov[2])} · ${x.q} u.${x.t?' · vendido '+new Date(x.t).toLocaleDateString('es-CL',{day:'numeric',month:'short'}):''}</div><div class="m" style="text-align:right">${fmt(x.v.neto)} neto</div></div>`).join('')+(L.length>400?`<div class="empty">y ${L.length-400} más</div>`:''):'<div class="empty">Nada que reponer en esta lista.</div>';
+  S.pList=L;
+}
+$('#pSeg').addEventListener('click',e=>{ const x=e.target.closest('button'); if(!x) return; pView=x.dataset.v; drawPedido(null) });
+for(const [id,k] of [['pMin','minArs'],['pBase','minBase'],['pDias','pDias']]) $('#'+id).addEventListener('change',e=>{ S.cfg[k]=id==='pBase'?e.target.value:Math.max(id==='pDias'?1:0,+e.target.value||0); saveCfg(); renderPedido() });
+$('#pCopy').onclick=async()=>{ const L=S.pList||[]; if(!L.length){ toast('La lista está vacía.'); return }
+  const t=sumV(L), txt=L.map(x=>`${x.c._prov[1]} | ${x.c._prov[0]} | ${x.q}`).join('\n')+`\n\nTotal: ${t.q} tomos · ${fmt(t.lista)} ARS lista · ${fmt(t.neto)} ARS con descuento`;
+  try{ await navigator.clipboard.writeText(txt); toast('Lista copiada.') }catch{ toast('No se pudo copiar. Mantén presionado para copiar desde la lista.') } };
 
 /* ================= sinopsis con IA y pegado ================= */
 function tidyPasted(t){ // ordena texto copiado con Lens / Texto en vivo

@@ -1,4 +1,4 @@
-# Bodega PorcinoMangas
+# Bodega
 
 App para el celular: escanea mangas, calcula costo y precio, y lleva el inventario. Funciona sin internet.
 
