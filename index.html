@@ -84,10 +84,11 @@ body{background:var(--desk);color:var(--ink);font-family:var(--f-body);font-size
 .hero .lbl{color:color-mix(in srgb,var(--paper) 65%,transparent)}
 .hero .big{font-family:var(--f-display);font-size:34px;line-height:1.1;margin:4px 0 2px;position:relative;z-index:1}
 .hero .small{font-size:13px;color:color-mix(in srgb,var(--paper) 75%,transparent);position:relative;z-index:1}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
 .kpi .v{font-family:var(--f-mono);font-weight:600;font-size:18px;margin-top:2px}
 .kpi .v small{font-size:11px;color:var(--muted);font-weight:500}
+.kpi .kb{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;gap:8px}
 .sec h3{margin:0;font-size:15px;font-weight:700}
 .alerts{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -254,12 +255,13 @@ details.adv .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
       <div class="hero">
         <div class="lbl">Ganancia si vendes tu stock</div>
         <div class="big mono" id="hGan">—</div>
-        <div class="small"><span id="hStock">0</span> tomos en bodega · margen real promedio <b id="hMg">—</b></div>
+        <div class="small"><span id="hStock">0</span> disponibles con precio de proveedor · margen real promedio <b id="hMg">—</b></div>
       </div>
       <div class="kpis">
-        <div class="kpi"><div class="lbl">Productos</div><div class="v" id="kProd">—</div></div>
-        <div class="kpi" data-go="productos" data-view="inv" data-filter="stock" style="cursor:pointer"><div class="lbl">Tomos ›</div><div class="v" id="kLista">—</div></div>
-        <div class="kpi"><div class="lbl">Al objetivo</div><div class="v" id="kObj">—</div></div>
+        <div class="kpi"><div class="lbl">Productos</div><div class="v" id="kProd">—</div><div class="kb" id="kProdB"></div></div>
+        <div class="kpi" data-go="productos" data-view="inv" data-filter="stock" style="cursor:pointer"><div class="lbl">Disponibles ›</div><div class="v" id="kLista">—</div><div class="kb" id="kListaB"></div></div>
+        <div class="kpi" data-go="productos" data-view="inv" data-filter="agot" style="cursor:pointer"><div class="lbl">Agotados ›</div><div class="v" id="kAgot">—</div><div class="kb" id="kAgotB"></div></div>
+        <div class="kpi"><div class="lbl">Al objetivo</div><div class="v" id="kObj">—</div><div class="kb">con el margen que buscas</div></div>
       </div>
       <button class="banner wa" id="bkWarn" type="button" hidden style="border:0;text-align:left;cursor:pointer;font:inherit;font-weight:700"><span id="bkWarnT"></span><span id="bkWarnD">Toca aquí para guardarlo en Archivos, Google Drive o iCloud.</span></button>
       <div class="sec"><h3>Requiere atención</h3></div>
@@ -712,7 +714,12 @@ function renderHome(){ renderBk();
     const st=stockOf(c); if(st>0){gan+=st*r.gan; stock+=st}
     (byEd[c._prov[2]]??=[]).push(r.mg); });
   $('#hGan').textContent=fmt(gan); $('#hStock').textContent=num(stock); $('#hMg').textContent=pct(mgs.reduce((a,b)=>a+b,0)/(mgs.length||1));
-  $('#kProd').textContent=D.cat.length; $('#kLista').textContent=num(S.D.cat.reduce((a,c)=>a+Math.max(0,stockOf(c)),0)+S.scans.filter(x=>!x.wooId).reduce((a,x)=>a+(+x.stock||0),0)); $('#kObj').innerHTML=`${obj} <small>/${enLista}</small>`;
+  { const inv=invItems(), isCom=x=>/^\s*C[OÓ]MIC/i.test(x.n||''), K={prod:[0,0],disp:[0,0],tit:[0,0],agot:[0,0]};
+    inv.forEach(x=>{ const t=isCom(x)?1:0, st=Math.max(0,x.st||0); K.prod[t]++; if(st>0){ K.disp[t]+=st; K.tit[t]++ } else K.agot[t]++ });
+    const sum=a=>a[0]+a[1], br=a=>`${num(a[0])} mangas · ${num(a[1])} cómics`;
+    $('#kProd').textContent=num(sum(K.prod)); $('#kProdB').textContent=br(K.prod);
+    $('#kLista').innerHTML=`${num(sum(K.disp))} <small>tomos</small>`; $('#kListaB').textContent=br(K.disp);
+    $('#kAgot').innerHTML=`${num(sum(K.agot))} <small>títulos</small>`; $('#kAgotB').textContent=br(K.agot); } $('#kObj').innerHTML=`${obj} <small>/${enLista}</small>`;
   $('#aCambio').textContent=cambio; $('#aIsbn').textContent=bad;
   $('#aIsbnD').textContent=D.cat.filter(c=>c._isbnBad).slice(0,3).map(c=>c._sp.serie+' '+c._sp.num).join(', ')+(bad>3?'…':'');
   $('#aPend').textContent=S.scans.filter(s=>!s.exp).length;
